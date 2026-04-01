@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: mern-crud-api
+    runtime: node
+    rootDir: .
+    buildCommand: npm install && npm run build --workspace server
+    startCommand: npm run start --workspace server
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: PORT
+        value: 5000
+      - key: CLIENT_ORIGIN
+        fromService:
+          type: web
+          name: mern-crud-web
+          property: url
+      - key: MONGODB_URI
+        sync: false
+  - type: web
+    name: mern-crud-web
+    runtime: static
+    rootDir: .
+    buildCommand: npm install && npm run build --workspace client
+    staticPublishPath: client/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: mern-crud-api
+          property: url
